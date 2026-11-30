@@ -12,6 +12,14 @@ export type MapLayers = {
 };
 export type MapVariant = "full" | "feature" | "hero" | "detail" | "compact" | "thumb";
 
+export const noLayers: MapLayers = {
+  flood: false,
+  roads: false,
+  sensors: false,
+  reports: false,
+  shelters: false,
+};
+
 export const allLayers: MapLayers = {
   flood: true,
   roads: true,
@@ -131,26 +139,31 @@ export default function MapArt({
   layers = allLayers,
   showAlt = false,
   onSelect,
+  pin,
 }: {
   incident: Incident;
   variant?: MapVariant;
   layers?: MapLayers;
   showAlt?: boolean;
   onSelect?: (feature: MapFeature) => void;
+  /** Setup mode: light map centred on a selected area with an alert radius. */
+  pin?: { x: number; y: number; label: string };
 }) {
   const id = useId().replace(/:/g, "");
   const labels = variant !== "thumb";
   const active = incident !== "quiet";
   const closed = incident === "closed";
   const select = (feature: MapFeature) => (onSelect ? () => onSelect(feature) : undefined);
-  const description = active
-    ? `Map of Batu Belah. Jalan Batu Belah is ${closed ? "closed, field confirmed" : "under review"}. A flood area covers the road near Sungai Batu Belah.`
-    : "Map of Batu Belah. No active flood areas or road closures.";
+  const description = pin
+    ? `Map centred on ${pin.label}, showing the area you will get updates for.`
+    : active
+      ? `Map of Batu Belah. Jalan Batu Belah is ${closed ? "closed, field confirmed" : "under review"}. A flood area covers the road near Sungai Batu Belah.`
+      : "Map of Batu Belah. No active flood areas or road closures.";
 
   return (
-    <div className={`map-art map-${variant}`}>
+    <div className={`map-art map-${variant} ${pin ? "map-light" : ""}`}>
       <svg
-        viewBox={viewBoxes[variant]}
+        viewBox={pin ? `0 ${pin.y - 160} 390 320` : viewBoxes[variant]}
         preserveAspectRatio="xMidYMid slice"
         role="group"
         aria-label={description}
@@ -234,7 +247,7 @@ export default function MapArt({
                 </text>
               </>
             )}
-            {variant !== "detail" && (
+            {variant !== "detail" && !pin && (
               <text x="268" y="236" className="map-label" transform="rotate(84 268 236)">
                 Jalan Sentosa
               </text>
@@ -242,7 +255,7 @@ export default function MapArt({
             <text x="236" y="590" className="map-label river-label">
               Sungai Batu Belah
             </text>
-            {variant !== "detail" && (
+            {variant !== "detail" && !pin && (
               <g className="landmark" transform="translate(286 282)">
                 <rect width="78" height="38" rx="9" />
                 <text x="9" y="16">
@@ -325,6 +338,25 @@ export default function MapArt({
             <text className="callout-status" x="44" y="36">
               {closed ? "Road closed" : "Under review"}
             </text>
+          </g>
+        )}
+        {pin && (
+          <g className="area-pin" aria-hidden="true">
+            <circle cx={pin.x} cy={pin.y} r="92" className="area-radius" />
+            <circle cx={pin.x} cy={pin.y} r="6" className="area-centre" />
+            <g transform={`translate(${pin.x} ${pin.y})`}>
+              <path
+                className="area-marker"
+                d="M0 -6 C-4 -14 -16 -22 -16 -36 A16 16 0 1 1 16 -36 C16 -22 4 -14 0 -6 Z"
+              />
+              <circle cx="0" cy="-36" r="6" className="area-marker-dot" />
+            </g>
+            <g transform={`translate(${pin.x} ${pin.y + 22})`}>
+              <rect x="-62" y="0" width="124" height="26" rx="13" className="area-label-bg" />
+              <text x="0" y="17" textAnchor="middle" className="area-label">
+                {pin.label}
+              </text>
+            </g>
           </g>
         )}
       </svg>

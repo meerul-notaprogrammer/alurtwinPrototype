@@ -8,7 +8,13 @@ import {
   type ReactNode,
 } from "react";
 import Icon from "./Icon";
-import MapArt, { allLayers, type Incident, type MapFeature, type MapLayers } from "./MapArt";
+import MapArt, {
+  allLayers,
+  noLayers,
+  type Incident,
+  type MapFeature,
+  type MapLayers,
+} from "./MapArt";
 
 type ScreenId =
   | "welcome"
@@ -142,8 +148,24 @@ const entryScreens = new Set<ScreenId>(["welcome", "demo-sign-in", "set-area"]);
 const rootScreens = new Set<ScreenId>(["home", "map", "circle", "help", "more"]);
 
 const areas = [
-  { name: "Batu Belah, Klang", meta: "Sample incident area" },
-  { name: "Meru, Klang", meta: "Another sample area · No active alerts" },
+  {
+    name: "Batu Belah, Klang",
+    short: "Batu Belah",
+    meta: "Riverside neighbourhood · Sample area",
+    pin: { x: 196, y: 410 },
+  },
+  {
+    name: "Meru, Klang",
+    short: "Meru",
+    meta: "North of Klang town · Sample area",
+    pin: { x: 250, y: 250 },
+  },
+  {
+    name: "Pandamaran, Klang",
+    short: "Pandamaran",
+    meta: "Near Port Klang · Sample area",
+    pin: { x: 300, y: 560 },
+  },
 ];
 
 const requestTypes = [
@@ -596,6 +618,8 @@ export default function App() {
   const [legendOpen, setLegendOpen] = useState(true);
   const [featureType, setFeatureType] = useState<Exclude<MapFeature, "shelter">>("road");
   const [areaChoice, setAreaChoice] = useState(state.area);
+  const [setupStep, setSetupStep] = useState<1 | 2>(1);
+  const [areaQuery, setAreaQuery] = useState("");
   const [locationStep, setLocationStep] = useState<"idle" | "asking" | "allowed" | "declined">(
     "idle",
   );
@@ -762,107 +786,232 @@ export default function App() {
       );
       break;
 
-    case "set-area":
-      content = (
-        <Screen tabs={false}>
-          {header("Set your area")}
-          <div className="area-map">
-            <MapArt
-              incident={areaChoice.startsWith("Batu Belah") ? state.incident : "quiet"}
-              variant="compact"
+    case "set-area": {
+      const chosen = areas.find((area) => area.name === areaChoice) ?? areas[0];
+      const query = areaQuery.trim().toLowerCase();
+      const matches = areas.filter((area) => area.name.toLowerCase().includes(query));
+      content =
+        setupStep === 1 ? (
+          <Screen tabs={false} className="setup-screen">
+            <AppHeader
+              title="Set your area"
+              back={back}
+              action={<span className="step-count">Step 1 of 2</span>}
             />
-          </div>
-          <div className="content sheet-overlap">
-            <Simulation />
-            <h2 className="screen-title">Choose where to get updates</h2>
-            <fieldset>
-              <legend className="sr-only">Sample area</legend>
-              {areas.map((area) => (
-                <label
-                  className={`choice ${areaChoice === area.name ? "selected" : ""}`}
-                  key={area.name}
+            <div className="setup-map">
+              <MapArt
+                incident="quiet"
+                variant="compact"
+                layers={noLayers}
+                pin={{ ...chosen.pin, label: chosen.short }}
+              />
+            </div>
+            <div className="content setup-body">
+              <div className="setup-intro">
+                <h2 className="screen-title">Where should we watch for flooding?</h2>
+                <p>
+                  We’ll send flood warnings and road updates for this area. You can change it later
+                  in Settings.
+                </p>
+              </div>
+
+              <div className="location-card">
+                <span className="location-icon">
+                  <Icon name="locate" size={22} />
+                </span>
+                <div>
+                  <strong>Use my current location</strong>
+                  <small>
+                    {locationStep === "allowed"
+                      ? "Found: Batu Belah, Klang (sample)"
+                      : locationStep === "declined"
+                        ? "Location is off. Choose an area below."
+                        : "Finds the nearest sample area"}
+                  </small>
+                </div>
+                {locationStep === "allowed" ? (
+                  <StatusBadge tone="resolved" icon="check">
+                    On
+                  </StatusBadge>
+                ) : (
+                  <button className="small-button" onClick={() => setLocationStep("asking")}>
+                    {locationStep === "declined" ? "Try again" : "Use"}
+                  </button>
+                )}
+              </div>
+
+              {locationStep === "asking" && (
+                <div
+                  className="permission-card"
+                  role="alertdialog"
+                  aria-labelledby="permission-title"
+                  aria-describedby="permission-body"
                 >
-                  <input
-                    type="radio"
-                    name="area"
-                    value={area.name}
-                    checked={areaChoice === area.name}
-                    onChange={() => setAreaChoice(area.name)}
-                  />
-                  <span>
-                    <strong>{area.name}</strong>
-                    <small>{area.meta}</small>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-            {locationStep === "idle" && (
-              <button className="button button-secondary" onClick={() => setLocationStep("asking")}>
-                <Icon name="locate" />
-                Preview location access
+                  <strong id="permission-title">Allow AlurTwin to use your location?</strong>
+                  <p id="permission-body">
+                    This is a preview. The demo never reads your real location.
+                  </p>
+                  <div className="button-row">
+                    <button
+                      className="button button-secondary"
+                      onClick={() => setLocationStep("declined")}
+                    >
+                      Don’t allow
+                    </button>
+                    <button
+                      className="button button-primary"
+                      onClick={() => {
+                        setAreaChoice(areas[0].name);
+                        setAreaQuery("");
+                        setLocationStep("allowed");
+                      }}
+                    >
+                      Allow
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div className="setup-divider" aria-hidden="true">
+                <span>or choose an area</span>
+              </div>
+
+              <label className="area-search">
+                <Icon name="search" />
+                <span className="sr-only">Search sample areas</span>
+                <input
+                  type="search"
+                  placeholder="Search sample areas"
+                  value={areaQuery}
+                  onChange={(e) => setAreaQuery(e.target.value)}
+                  autoComplete="off"
+                />
+              </label>
+
+              <fieldset className="area-list">
+                <legend className="sr-only">Sample areas</legend>
+                {matches.map((area) => (
+                  <label
+                    className={`area-option ${areaChoice === area.name ? "selected" : ""}`}
+                    key={area.name}
+                  >
+                    <input
+                      type="radio"
+                      name="area"
+                      value={area.name}
+                      checked={areaChoice === area.name}
+                      onChange={() => setAreaChoice(area.name)}
+                    />
+                    <span className="area-option-icon">
+                      <Icon name="pin" />
+                    </span>
+                    <span className="area-option-copy">
+                      <strong>{area.name}</strong>
+                      <small>{area.meta}</small>
+                    </span>
+                    <span className="area-radio" aria-hidden="true" />
+                  </label>
+                ))}
+                {matches.length === 0 && (
+                  <div className="empty-inline">
+                    <Icon name="search" />
+                    <div>
+                      <strong>No sample areas match “{areaQuery}”</strong>
+                      <p>Try Batu Belah, Meru, or Pandamaran.</p>
+                      <button className="text-link" onClick={() => setAreaQuery("")}>
+                        Clear search
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </fieldset>
+            </div>
+            <div className="setup-footer">
+              <button className="button button-primary" onClick={() => setSetupStep(2)}>
+                Continue with {chosen.short}
+                <Icon name="arrow" />
               </button>
-            )}
-            {locationStep === "asking" && (
-              <div className="permission-card" role="group" aria-labelledby="permission-title">
-                <strong id="permission-title">Allow AlurTwin to use your location?</strong>
-                <p>Preview only. The demo does not read your real location.</p>
-                <div className="button-row">
-                  <button
-                    className="button button-primary"
-                    onClick={() => {
-                      setAreaChoice(areas[0].name);
-                      setLocationStep("allowed");
-                    }}
-                  >
-                    Allow
-                  </button>
-                  <button
-                    className="button button-secondary"
-                    onClick={() => setLocationStep("declined")}
-                  >
-                    Don’t allow
-                  </button>
+            </div>
+          </Screen>
+        ) : (
+          <Screen tabs={false} className="setup-screen">
+            <AppHeader
+              title="Flood alerts"
+              back={() => setSetupStep(1)}
+              action={<span className="step-count">Step 2 of 2</span>}
+            />
+            <div className="content setup-body">
+              <div className="alert-preview" aria-label="Example notification">
+                <span className="alert-preview-tag">Example alert</span>
+                <div className="notification">
+                  <img src="/assets/alurtwin-symbol.webp" alt="" />
+                  <div>
+                    <div className="notification-head">
+                      <strong>AlurTwin</strong>
+                      <time>now</time>
+                    </div>
+                    <strong>Flood warning · {chosen.short}</strong>
+                    <p>Water is rising near your area. Avoid low roads and check the map.</p>
+                  </div>
                 </div>
               </div>
-            )}
-            {locationStep === "allowed" && (
-              <div className="inline-note resolved" role="status">
-                <Icon name="check" />
-                Sample location found: Batu Belah, Klang.
+              <div className="setup-intro">
+                <h2 className="screen-title">Get flood alerts for {chosen.short}?</h2>
+                <p>Optional. Turn them off any time in Settings.</p>
               </div>
-            )}
-            {locationStep === "declined" && (
-              <div className="inline-note advisory" role="status">
-                <Icon name="offline" />
-                Location is off. Choose an area from the list above.
-              </div>
-            )}
-            <label className="toggle-row">
-              <span>
-                <strong>Flood notifications</strong>
-                <small>Optional simulated alerts for this area</small>
-              </span>
-              <input
-                type="checkbox"
-                role="switch"
-                checked={state.notifications}
-                onChange={(e) => patch({ notifications: e.target.checked })}
-              />
-            </label>
-            <button
-              className="button button-primary"
-              onClick={() => {
-                patch({ area: areaChoice, signedIn: true });
-                go("home");
-              }}
-            >
-              <Icon name="pin" />
-              Use {areaChoice}
-            </button>
-          </div>
-        </Screen>
-      );
+              <ul className="benefit-list">
+                <li>
+                  <span>
+                    <Icon name="water" />
+                  </span>
+                  Warnings when water levels rise
+                </li>
+                <li>
+                  <span>
+                    <Icon name="road" />
+                  </span>
+                  Road closures and reopenings
+                </li>
+                <li>
+                  <span>
+                    <Icon name="shield" />
+                  </span>
+                  Reminders to stay prepared
+                </li>
+              </ul>
+              <p className="fine-print">
+                Simulated for this academic prototype. No real notifications are sent.
+              </p>
+            </div>
+            <div className="setup-footer">
+              <button
+                className="button button-primary"
+                onClick={() => {
+                  patch({ area: chosen.name, signedIn: true, notifications: true });
+                  setSetupStep(1);
+                  notify(`Alerts on for ${chosen.name}.`);
+                  go("home");
+                }}
+              >
+                <Icon name="bell" />
+                Turn on flood alerts
+              </button>
+              <button
+                className="button button-quiet"
+                onClick={() => {
+                  patch({ area: chosen.name, signedIn: true, notifications: false });
+                  setSetupStep(1);
+                  notify(`Area saved: ${chosen.name}.`);
+                  go("home");
+                }}
+              >
+                Not now
+              </button>
+            </div>
+          </Screen>
+        );
       break;
+    }
 
     case "home":
       content = (
@@ -2967,7 +3116,10 @@ export default function App() {
               <NavLink
                 to="set-area"
                 className="setting-row"
-                onNavigate={() => setAreaChoice(state.area)}
+                onNavigate={() => {
+                  setAreaChoice(state.area);
+                  setSetupStep(1);
+                }}
               >
                 <span>
                   <Icon name="pin" />

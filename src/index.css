@@ -3007,3 +3007,398 @@ input[aria-invalid="true"] {
     rgb(11 34 44 / 0) 100%
   );
 }
+
+/* ---------- Area setup ---------- */
+.setup-screen {
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+}
+.step-count {
+  color: var(--muted);
+  font:
+    600 11px "IBM Plex Mono",
+    monospace;
+  white-space: nowrap;
+}
+.setup-screen .app-header .header-action {
+  min-width: 72px;
+}
+.setup-screen .app-header {
+  grid-template-columns: 72px 1fr 72px;
+}
+.setup-map {
+  flex: 0 0 auto;
+  height: 220px;
+  margin: 0 16px;
+  border-radius: 24px;
+  overflow: hidden;
+  outline: 1px solid rgb(0 0 0 / 0.08);
+  outline-offset: -1px;
+}
+.setup-body {
+  flex: 1 0 auto;
+  gap: 16px;
+  padding-top: 20px;
+}
+.setup-intro {
+  display: grid;
+  gap: 6px;
+}
+.setup-intro p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.location-card {
+  min-height: 72px;
+  padding: 12px 12px 12px 14px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  box-shadow: var(--shadow-card);
+}
+.location-card > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.location-card small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.location-icon {
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--teal);
+}
+.location-card .small-button {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.setup-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.setup-divider::before,
+.setup-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.area-search {
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.area-search:focus-within {
+  box-shadow: 0 0 0 2px var(--teal);
+}
+.area-search input {
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.area-search input:focus-visible {
+  box-shadow: none;
+}
+.area-list {
+  gap: 8px;
+}
+.area-option {
+  position: relative;
+  min-height: 68px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+  transition: box-shadow 150ms ease-out;
+}
+.area-option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.area-option:focus-within {
+  outline: 3px solid #58b9c1;
+  outline-offset: 2px;
+}
+.area-option.selected {
+  box-shadow: 0 0 0 2px var(--teal);
+}
+.area-option-icon {
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: #eef4f6;
+}
+.area-option.selected .area-option-icon {
+  color: #fff;
+  background: var(--teal);
+}
+.area-option-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.area-option-copy small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.area-radio {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #9db3bb;
+}
+.area-option.selected .area-radio {
+  box-shadow: inset 0 0 0 7px var(--teal);
+}
+.text-link {
+  width: max-content;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  color: var(--teal);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.setup-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin-top: auto;
+  padding: 16px 18px max(18px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 4px;
+  background: linear-gradient(180deg, rgb(244 248 249 / 0), var(--canvas) 24%);
+}
+.alert-preview {
+  position: relative;
+  padding: 32px 16px 20px;
+  border-radius: 24px;
+  background: linear-gradient(160deg, var(--twin-deep), #155564);
+}
+.alert-preview-tag {
+  position: absolute;
+  top: 10px;
+  left: 16px;
+  color: #bfe0e5;
+  font:
+    600 11px "IBM Plex Mono",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.notification {
+  padding: 12px;
+  border-radius: 18px;
+  display: flex;
+  gap: 10px;
+  background: rgb(255 255 255 / 0.96);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.25);
+}
+.notification img {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  object-fit: cover;
+  outline: 1px solid rgb(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+.notification > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.notification-head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+}
+.notification-head strong {
+  font-weight: 700;
+}
+.notification p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.benefit-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+.benefit-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.benefit-list li > span {
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--teal);
+  background: #e6f1f1;
+}
+
+/* Light map theme for setup */
+.map-light,
+.map-light .map-base {
+  background: #e8f1f3;
+  fill: #e8f1f3;
+}
+.map-light {
+  color: #1a3b4a;
+}
+.map-light .river {
+  stroke: #bfdfe6;
+}
+.map-light .river-glow {
+  stroke: #d6eef2;
+  opacity: 1;
+}
+.map-light .road-casing {
+  stroke: #cfdde2;
+}
+.map-light .road,
+.map-light .road.lane {
+  stroke: #fff;
+}
+.map-light .drain {
+  display: none;
+}
+.map-light .map-label,
+.map-light .map-label.minor,
+.map-light .landmark-name {
+  fill: #4b6571;
+  stroke: #e8f1f3;
+}
+.map-light .river-label {
+  fill: #3d7f8f;
+}
+.map-light .landmark rect {
+  fill: #fff;
+  stroke: #d8e4e8;
+}
+.map-light .landmark text {
+  fill: #102a36;
+}
+.area-radius {
+  fill: rgb(13 99 95 / 0.1);
+  stroke: var(--teal);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+.area-centre {
+  fill: var(--teal);
+  opacity: 0.35;
+}
+.area-marker {
+  fill: var(--navy);
+  stroke: #fff;
+  stroke-width: 2;
+  filter: drop-shadow(0 6px 8px rgb(16 42 54 / 0.3));
+}
+.area-marker-dot {
+  fill: #fff;
+}
+.area-label-bg {
+  fill: #fff;
+  filter: drop-shadow(0 4px 8px rgb(16 42 54 / 0.16));
+}
+.area-label {
+  fill: #102a36;
+  font:
+    800 12px "Manrope",
+    sans-serif;
+}
+
+/* Switch styling for every role="switch" checkbox */
+input[type="checkbox"][role="switch"] {
+  appearance: none;
+  flex: 0 0 52px;
+  width: 52px;
+  height: 32px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  position: relative;
+  background: #c7d5da;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+input[type="checkbox"][role="switch"]::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px rgb(16 42 54 / 0.2);
+  transition: translate 150ms ease-out;
+}
+input[type="checkbox"][role="switch"]:checked {
+  background: var(--teal);
+}
+input[type="checkbox"][role="switch"]:checked::after {
+  translate: 20px 0;
+}
+input[type="checkbox"][role="switch"]:focus-visible {
+  outline: 3px solid #58b9c1;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  input[type="checkbox"][role="switch"]::after {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  input[type="checkbox"][role="switch"] {
+    border: 1px solid CanvasText;
+  }
+}
