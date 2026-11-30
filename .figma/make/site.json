@@ -1,0 +1,10 @@
+{
+  "description": "Helps flood-prone communities prepare, track local alerts and road conditions, check in with family, request help, and access shelter and recovery resources.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
